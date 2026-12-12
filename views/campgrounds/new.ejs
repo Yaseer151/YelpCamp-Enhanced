@@ -1,0 +1,92 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="row">
+    <h1 class="text-center mb-4">New Campground</h1>
+    <div class="col-md-6 offset-md-3">
+        <form
+            action="/campgrounds?_csrf=<%= csrfToken %>"
+            method="POST"
+            novalidate
+            class="validated-form"
+            enctype="multipart/form-data"
+        >
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+            <div class="mb-3">
+                <label class="form-label" for="title">Title</label>
+                <input
+                    class="form-control"
+                    type="text"
+                    id="title"
+                    name="campground[title]"
+                    maxlength="120"
+                    required
+                >
+                <div class="valid-feedback">Looks good!</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="location">Location</label>
+                <input
+                    class="form-control"
+                    type="text"
+                    id="location"
+                    name="campground[location]"
+                    maxlength="200"
+                    required
+                >
+                <div class="valid-feedback">Looks good!</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="price">Campground Price</label>
+                <div class="input-group">
+                    <span class="input-group-text" id="price-label">$</span>
+                    <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        class="form-control"
+                        placeholder="0.00"
+                        id="price"
+                        name="campground[price]"
+                        aria-label="price"
+                        aria-describedby="price-label"
+                        required
+                    >
+                    <div class="valid-feedback">Looks good!</div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="description">Description</label>
+                <textarea
+                    class="form-control"
+                    id="description"
+                    name="campground[description]"
+                    rows="4"
+                    maxlength="2000"
+                    required
+                ></textarea>
+                <div class="valid-feedback">Looks good!</div>
+            </div>
+
+            <div class="mb-3">
+                <label for="image" class="form-label">Upload Image(s)</label>
+                <input
+                    class="form-control"
+                    type="file"
+                    id="image"
+                    name="image"
+                    accept="image/jpeg,image/png,image/webp"
+                    multiple
+                >
+            </div>
+
+            <div class="mb-3">
+                <button class="btn btn-success">Add Campground</button>
+                <a class="btn btn-outline-secondary ms-2" href="/campgrounds">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

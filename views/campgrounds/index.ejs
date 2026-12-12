@@ -1,0 +1,123 @@
+<% layout('layouts/boilerplate') %>
+
+<div id="cluster-map" class="mb-4 rounded"></div>
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+    <div>
+        <h1 class="mb-0">All Campgrounds</h1>
+        <small class="text-muted"><%= totalCount %> campground<%= totalCount === 1 ? '' : 's' %> found</small>
+    </div>
+    <a class="btn btn-success" href="/campgrounds/new">Add Campground</a>
+</div>
+
+<form action="/campgrounds" method="GET" class="row g-2 mb-4">
+    <div class="col-md-6">
+        <input
+            type="text"
+            class="form-control"
+            name="q"
+            value="<%= searchQuery %>"
+            placeholder="Search by title or location..."
+            aria-label="Search campgrounds"
+        >
+    </div>
+    <div class="col-md-3">
+        <div class="input-group">
+            <span class="input-group-text">Max $</span>
+            <input
+                type="number"
+                step="1"
+                min="0"
+                class="form-control"
+                name="maxPrice"
+                value="<%= maxPrice %>"
+                placeholder="Any price"
+                aria-label="Maximum price"
+            >
+        </div>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+        <button class="btn btn-primary flex-grow-1" type="submit">Filter</button>
+        <% if (searchQuery || maxPrice) { %>
+            <a class="btn btn-outline-secondary" href="/campgrounds">Reset</a>
+        <% } %>
+    </div>
+</form>
+
+<% if (campgrounds.length === 0) { %>
+    <div class="alert alert-info">No campgrounds matched your search.</div>
+<% } %>
+
+<% for (let campground of campgrounds) { %>
+    <div class="card mb-3 shadow-sm">
+        <div class="row g-0">
+            <div class="col-md-4">
+                <% const primaryImgUrl = (campground.images && campground.images.length > 0 && campground.images[0].url) ? campground.images[0].url : defaultCampgroundImage; %>
+                <img
+                    class="img-fluid rounded-start campground-card-img"
+                    src="<%= primaryImgUrl %>"
+                    data-fallback-src="<%= defaultCampgroundImage %>"
+                    alt="<%= campground.title %>"
+                >
+            </div>
+
+            <div class="col-md-8">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <h5 class="card-title mb-1"><%= campground.title %></h5>
+                        <% if (campground.ratingStats && campground.ratingStats.reviewCount > 0) { %>
+                            <span class="badge bg-warning text-dark">
+                                &#9733; <%= campground.ratingStats.avgRating %> (<%= campground.ratingStats.reviewCount %>)
+                            </span>
+                        <% } else { %>
+                            <span class="badge bg-secondary">New</span>
+                        <% } %>
+                    </div>
+                    <p class="card-text mt-2"><%= campground.description %></p>
+                    <p class="card-text">
+                        <small class="text-muted"><%= campground.location %></small>
+                    </p>
+                    <p class="card-text fw-semibold">$<%= campground.price %>/night</p>
+                    <a class="btn btn-primary" href="/campgrounds/<%= campground._id %>">
+                        View <%= campground.title %>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+<% } %>
+
+<% if (totalPages > 1) { %>
+    <%
+        const buildPageUrl = (pageNum) => {
+            const params = new URLSearchParams();
+            if (searchQuery) params.set('q', searchQuery);
+            if (maxPrice) params.set('maxPrice', maxPrice);
+            params.set('page', String(pageNum));
+            return `/campgrounds?${params.toString()}`;
+        };
+    %>
+    <nav aria-label="Campgrounds pagination" class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item <%= currentPage <= 1 ? 'disabled' : '' %>">
+                <a class="page-link" href="<%= buildPageUrl(currentPage - 1) %>">Previous</a>
+            </li>
+            <% for (let p = 1; p <= totalPages; p++) { %>
+                <% if (p === 1 || p === totalPages || Math.abs(p - currentPage) <= 2) { %>
+                    <li class="page-item <%= p === currentPage ? 'active' : '' %>">
+                        <a class="page-link" href="<%= buildPageUrl(p) %>"><%= p %></a>
+                    </li>
+                <% } %>
+            <% } %>
+            <li class="page-item <%= currentPage >= totalPages ? 'disabled' : '' %>">
+                <a class="page-link" href="<%= buildPageUrl(currentPage + 1) %>">Next</a>
+            </li>
+        </ul>
+    </nav>
+<% } %>
+
+<script type="application/json" id="cluster-map-data"><%- safeJson({
+    apiKey: maptilerApiKey,
+    campgrounds: mapGeoJson
+}) %></script>
+<script src="/javascripts/clusterMap.js"></script>

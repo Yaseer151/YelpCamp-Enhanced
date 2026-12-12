@@ -1,0 +1,56 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-0">My Campgrounds</h1>
+        <small class="text-muted">Manage the campgrounds you have shared</small>
+    </div>
+    <a class="btn btn-success" href="/campgrounds/new">Add Campground</a>
+</div>
+
+<% if (campgrounds.length === 0) { %>
+    <div class="alert alert-info">
+        You haven't created any campgrounds yet.
+        <a href="/campgrounds/new" class="alert-link">Create your first one!</a>
+    </div>
+<% } %>
+
+<div class="row g-3">
+    <% for (let campground of campgrounds) { %>
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm">
+                <% const mineImgUrl = (campground.images && campground.images.length > 0 && campground.images[0].url) ? campground.images[0].url : defaultCampgroundImage; %>
+                <img
+                    src="<%= mineImgUrl %>"
+                    data-fallback-src="<%= defaultCampgroundImage %>"
+                    class="card-img-top mine-card-img"
+                    alt="<%= campground.title %>"
+                >
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <h5 class="card-title mb-0"><%= campground.title %></h5>
+                        <% if (campground.ratingStats && campground.ratingStats.reviewCount > 0) { %>
+                            <span class="badge bg-warning text-dark">
+                                &#9733; <%= campground.ratingStats.avgRating %>
+                            </span>
+                        <% } %>
+                    </div>
+                    <p class="card-text text-muted small mb-1"><%= campground.location %></p>
+                    <p class="card-text fw-semibold mb-3">$<%= campground.price %>/night</p>
+                    <div class="mt-auto d-flex gap-2">
+                        <a class="btn btn-sm btn-primary" href="/campgrounds/<%= campground._id %>">View</a>
+                        <a class="btn btn-sm btn-info text-white" href="/campgrounds/<%= campground._id %>/edit">Edit</a>
+                        <form
+                            action="/campgrounds/<%= campground._id %>?_method=DELETE"
+                            method="POST"
+                            class="d-inline"
+                        >
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <button class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <% } %>
+</div>

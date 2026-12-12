@@ -1,0 +1,18 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="alert alert-danger" role="alert">
+            <h4 class="alert-heading"><%= err.message %></h4>
+            <% if (err.statusCode === 404) { %>
+                <p>The page or resource you requested could not be found.</p>
+                <hr>
+                <a href="/campgrounds" class="btn btn-outline-danger btn-sm">Back to Campgrounds</a>
+            <% } %>
+            <% if (process.env.NODE_ENV !== 'production' && err.stack) { %>
+                <hr>
+                <pre class="mb-0 small"><%= err.stack %></pre>
+            <% } %>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YelpCamp</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/stylesheets/home.css">
+</head>
+
+<body class="d-flex text-center text-white bg-dark">
+    <div class="cover-container d-flex w-100 h-100 p-3 mx-auto flex-column">
+        <header class="mb-auto">
+            <div class="d-flex flex-column flex-md-row align-items-center justify-content-between">
+                <h3 class="mb-2 mb-md-0">YelpCamp</h3>
+                <nav class="nav nav-masthead justify-content-center">
+                    <a class="nav-link active" aria-current="page" href="/">Home</a>
+                    <a class="nav-link" href="/campgrounds">Campgrounds</a>
+                    <% if (!currentUser) { %>
+                        <a class="nav-link" href="/login">Login</a>
+                        <a class="nav-link" href="/register">Register</a>
+                    <% } else { %>
+                        <form action="/logout" method="POST" class="d-inline">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <button type="submit" class="nav-link btn btn-link">Logout</button>
+                        </form>
+                    <% } %>
+                </nav>
+            </div>
+        </header>
+
+        <main class="px-3">
+            <h1>YelpCamp</h1>
+            <p class="lead">
+                Welcome to YelpCamp!<br>
+                Jump right in and explore our many campgrounds.<br>
+                Feel free to share some of your own and comment on others!
+            </p>
+            <a href="/campgrounds" class="btn btn-lg btn-secondary fw-bold border-white bg-white">
+                View Campgrounds
+            </a>
+        </main>
+
+        <footer class="mt-auto text-white-50">
+            <p>&copy; <%= new Date().getFullYear() %> YelpCamp</p>
+        </footer>
+    </div>
+
+    <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
